@@ -1,0 +1,45 @@
+{
+  "app": {
+    // 签名先留空：新 bundleName com.ronnie.herdrphone 的 debug 证书
+    // 必须由主人在 DevEco 里自动签名生成（登录华为账号属平台操作，我不碰）。
+    // 命令行先产出未签名 HAP 验证编译，签名环节交回主人。
+    // 签名配置不入库：本地用 build-profile.local.json5（见 .gitignore 与 deploy.sh）
+    "signingConfigs": [],
+    "products": [
+      {
+        "name": "default",
+        "runtimeOS": "HarmonyOS",
+        "compatibleSdkVersion": "26.0.0",
+        "targetSdkVersion": "26.0.0",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        }
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug"
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}

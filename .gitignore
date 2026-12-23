@@ -1,0 +1,31 @@
+# 构建产物 / 工具生成
+src/entry/build/
+src/build/
+src/oh_modules/
+src/.hvigor/
+src/.idea/
+src/local.properties
+src/build-profile.local.json5
+src/build-profile.repo.json5
+
+# 留档的签名包（构建产物）
+releases/
+
+# 依赖
+bridge/node_modules/
+
+# 凭据与运行日志
+token
+logs/
+*.log
+
+# 签名材料与安装包（防误加）
+*.hap
+*.p12
+*.cer
+*.p7b
+*.pem
+*.key
+*.jks
+.env
+.DS_Store

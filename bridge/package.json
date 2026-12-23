@@ -1,0 +1,9 @@
+{
+  "name": "herdr-phone-bridge",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "dependencies": {
+    "@xterm/headless": "^6.0.0"
+  }
+}
