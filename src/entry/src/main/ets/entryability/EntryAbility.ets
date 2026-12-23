@@ -5,16 +5,30 @@ import display from '@ohos.display';
 import AbilityConstant from '@ohos.app.ability.AbilityConstant';
 import Want from '@ohos.app.ability.Want';
 import hilog from '@ohos.hilog';
+import dataPreferences from '@ohos.data.preferences';
 
 export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    // 只有还没保存过配置（首次安装）时才采用 --ps 启动参数。
+    // EntryAbility 对外导出，别的 App 也能带参数拉起；已配置的设备必须以本机保存的配置为准，
+    // 否则别的 App 可以用 --ps host/token 把连接劫持到第三方桥。
     const params = want.parameters as Record<string, string>;
-    if (params) {
+    let firstRun = false;
+    try {
+      const p = dataPreferences.getPreferencesSync(this.context, { name: 'herdr_cfg' });
+      const h = p.getSync('host', '') as string;
+      const t = p.getSync('token', '') as string;
+      firstRun = !(h && h.length > 0 && t && t.length > 0);
+    } catch (e) {
+      // 读不到配置就按"已配置"处理：宁可忽略启动参数，也不接受外部注入
+      firstRun = false;
+    }
+    if (firstRun && params) {
       if (params.host) AppStorage.setOrCreate('cfgHost', params.host);
       if (params.token) AppStorage.setOrCreate('cfgToken', params.token);
       if (params.term) AppStorage.setOrCreate('cfgTerm', params.term);
     }
-    hilog.info(0x0000, 'HerdrPhone', 'onCreate host=%{public}s', (params && params.host) || '');
+    hilog.info(0x0000, 'HerdrPhone', 'onCreate firstRun=%{public}s host=%{public}s', String(firstRun), (firstRun && params && params.host) || '');
   }
 
   onWindowStageCreate(windowStage: window.WindowStage): void {

@@ -245,6 +245,7 @@ struct Index {
     return THEMES[0].name;
   }
   private closedByUser: boolean = false;
+  private prefsLoaded: boolean = false;   // 配置读完之前不自动连，避免启动参数的竞态
   @State connecting: boolean = false;
 
   aboutToAppear(): void {
@@ -260,7 +261,7 @@ struct Index {
   }
   // 每次回到前台都展开侧栏，避免系统恢复成收起态
   onPageShow(): void {
-    if (!this.connected && !this.connecting && this.ws === null && this.token.length > 0) this.connect();
+    if (this.prefsLoaded && !this.connected && !this.connecting && this.ws === null && this.token.length > 0) this.connect();
   }
   // 启动参数没带 host/token 时，用上次保存的（真机重启后也能自动连）
   async loadPrefs(): Promise<void> {
@@ -283,14 +284,26 @@ struct Index {
       }
       // 老版本默认叫「这台 Mac」，统一改成 My Mac
       for (const hh of this.hosts) { if (hh.name === '这台 Mac') hh.name = 'My Mac'; }
-      if (h && h.length > 0 && (this.host.length === 0 || this.host === DEF_HOST)) AppStorage.setOrCreate('cfgHost', h);
-      // 启动参数/上次保存的地址若命中某台电脑，activeIdx 跟它对上（避免「名字显示主机 B、实际连着主机 A」）
+      const savedOk = h.length > 0 && t.length > 0;
+      if (savedOk) {
+        // 已配置过：以本机保存的配置为准，忽略 --ps 启动参数。
+        // EntryAbility 是对外导出的，别的 App 也能用 --ps host/token 拉起它；
+        // 之前启动参数优先、还会被 savePrefs 写回，等于能把连接劫持走。
+        AppStorage.setOrCreate('cfgHost', h);
+        AppStorage.setOrCreate('cfgToken', t);
+        if (this.wantTerm.length > 0) AppStorage.setOrCreate('cfgTerm', '');
+      } else {
+        // 首次使用（还没保存过配置）：才采用启动参数（deploy.sh 的 --ps host/token/term）
+        if (h && h.length > 0 && (this.host.length === 0 || this.host === DEF_HOST)) AppStorage.setOrCreate('cfgHost', h);
+        if (t && t.length > 0 && this.token.length === 0) AppStorage.setOrCreate('cfgToken', t);
+      }
+      // 上次保存的地址若命中某台电脑，activeIdx 跟它对上（避免「名字显示主机 B、实际连着主机 A」）
       if (this.host.length > 0) {
         const hi = this.hosts.findIndex((x: HostItem) => x.url === this.host);
         if (hi >= 0) this.activeIdx = hi;
       }
-      if (t && t.length > 0 && this.token.length === 0) AppStorage.setOrCreate('cfgToken', t);
     } catch (e) {}
+    this.prefsLoaded = true;
     if (this.token.length > 0) setTimeout(() => this.connect(), 300);
   }
   async savePrefs(): Promise<void> {
@@ -1937,7 +1950,7 @@ struct Index {
           // "多少 agent · 多少台电脑"，整行右对齐：agent 数涨到两位数时是往左长，不会被屏幕右边缘吃掉
           Blank()
           Text(this.globalAgents().length + ' agents · ' + this.hosts.length + ' hosts').fontSize(9).fontColor(this.c('muted'))
-          Text('v1.2.9').fontSize(9).fontColor(this.c('muted'))
+          Text('v1.2.10').fontSize(9).fontColor(this.c('muted'))
         }.width('100%').height(14).padding({ left: 8, right: 0 })
       }.width('100%').height(78).padding({ left: 8, right: 8, top: 2, bottom: 4 }).backgroundColor(this.c('panel'))
       .border({ width: { top: 1 }, color: this.c('border') })
@@ -2386,7 +2399,7 @@ struct Index {
           Row() {
             Text('About').fontSize(10).fontColor(this.c('muted'))
             Blank()
-            Text('perch 1.2.9 · ' + this.status).fontSize(10).fontColor(this.c('muted'))
+            Text('perch 1.2.10 · ' + this.status).fontSize(10).fontColor(this.c('muted'))
           }.width('100%').padding({ top: 6, bottom: 6 })
 
         }.width('100%').padding({ left: 18, right: 18, top: 8, bottom: 24 })
@@ -2474,7 +2487,7 @@ struct Index {
             Circle().width(5).height(5).fill(this.connected ? GREEN : (this.connecting ? this.c('muted') : RED))
               .margin({ left: 5 })
             Blank()
-            Text('v1.2.9').fontSize(9).fontColor(this.c('muted'))
+            Text('v1.2.10').fontSize(9).fontColor(this.c('muted'))
           }.width('100%').height(18).padding({ left: 8, right: 44 }).margin({ top: 4 })
         }
 

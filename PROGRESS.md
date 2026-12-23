@@ -639,3 +639,10 @@ Mac:  node bridge/server.mjs        （读 ./token，绑 127.0.0.1:8730）
   镜像里几乎没有回滚，于是手机只剩当屏。Codex 有真实回滚所以正常。
 - 修法：只要 core 能拿到 stitched 历史（空闲时的会话全文，实测 1000 行）就优先用它；
   真机验证：CC 终端上滑可以看到很早之前的对话。
+
+## 2026-12-23 23:40（安全加固，1.2.10）
+
+- 开源前审计出的安全问题逐条修复：桥畸形 URL 崩溃、WS 分片总量、RPC 超时/断连、启动日志 token 前缀、web `innerHTML` 与 `#token` 深链、启动参数劫持、`start.sh` 权限。
+- 隔离起临时桥（127.0.0.1:8799）实测：畸形 URL（HTTP/升级）→ 400 且进程存活；错误 token → 401；正常握手 + hello/list；分片炸弹（4MB + 4.5MB）→ 断连；ping → pong；路径穿越 → 404；安全响应头；启动日志不含 token 前缀。
+- 已重启 PM2 `myshell-bridge-tailnet` 并冒烟通过（手机端自动重连）。
+- 手机当前未连接：HAP 编译通过（BUILD SUCCESSFUL），ArkTS 启动参数防劫持改动待装机验证。

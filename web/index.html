@@ -155,7 +155,10 @@ function renderList(list) {
     const st = (t.state || t.status || 'live').toLowerCase();
     const agent = t.agent ? ` · ${t.agent}` : '';
     b.className = `chip ${st}` + (attached != null && addr === sel ? ' sel' : '');
-    b.innerHTML = `<span class="st"></span>${fmt(addr)}${agent}`;
+    // 不用 innerHTML：终端字段来自 core，拼 HTML 会有注入风险（还可能读走 localStorage 里的 token）
+    const dotEl = document.createElement('span');
+    dotEl.className = 'st';
+    b.append(dotEl, document.createTextNode(`${fmt(addr)}${agent}`));
     b.onclick = () => { sel = addr; doAttach(addr); };
     terms.appendChild(b);
   }
@@ -223,13 +226,10 @@ $('btnDetach').onclick = () => ws && ws.readyState === 1 && ws.send(JSON.stringi
 addEventListener('resize', fit);
 addEventListener('orientationchange', () => setTimeout(fit, 200));
 
-// 深链：#<token> 自动填充并连接（给模拟器/遥控用，免手输）
-const saved = location.hash.slice(1) || localStorage.getItem(LS + 'token');
-if (saved) {
-  $('token').value = saved;
-  localStorage.setItem(LS + 'token', saved);
-  setTimeout(() => connect(saved), 250);
-}
+// 不再支持 #<token> 深链：token 会留在地址栏、浏览器历史和书签里。
+// 只回填上次在本机输入过的 token，仍需用户点「连接」。
+const saved = localStorage.getItem(LS + 'token');
+if (saved) $('token').value = saved;
 </script>
 </body>
 </html>

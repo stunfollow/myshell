@@ -3,6 +3,18 @@
 本项目的重要变化都记在这里。格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循语义化版本。
 
+## [1.2.10] - 2026-12-23
+
+### 安全
+- **桥：畸形请求行导致进程崩溃**：`new URL(req.url)` 抛异常没有接住，任何人发一行 `GET http://[ HTTP/1.1` 就能打崩桥进程（普通 HTTP 与 WebSocket 升级两条路径都会中招）。现在统一 try/catch 返回 400，upgrade 处理整体加兜底，只关单条连接。
+- **WebSocket 分片消息总量上限**：之前只限制单片 8MB，连续分片可以无限占用内存；现在累计超过 8MB 直接断开，并校验 close 帧长度。
+- **core RPC 超时与断连**：`call()` 增加 30 秒超时；core 断开时把挂起请求全部 reject，不再永久 await。
+- **静态服务**：`statSync` 兜底；响应增加 `X-Content-Type-Options` / `X-Frame-Options` / `Referrer-Policy`。
+- **启动日志**：不再打印 token 前 4 位。
+- **Web 控制台**：终端列表不再用 `innerHTML` 拼接（去掉注入风险）；移除 `#<token>` 深链，避免 token 留在地址栏、历史或书签里。
+- **App 启动参数防劫持**：EntryAbility 对外导出，之前任何同机 App 都能用 `--ps host/token/term` 覆盖并写回配置；现在只有首次安装、尚未保存配置时才采用启动参数，已配置设备一律以本机保存的配置为准，并且读完配置前不自动连接。
+- **start.sh**：`umask 077` + `chmod 600 token`。
+
 ## [1.2.9] - 2026-12-05
 
 ### 修复

@@ -89,8 +89,12 @@ function openCore() {
     const sock = net.createConnection(CORE_SOCK);
     let framed = false;
     let pre = '';
-    const pending = new Map();
+    const pending = new Map(); // id → { res, rej, timer }
     const listeners = { stream: null, event: null };
+    // core 断开时把所有挂着的 RPC 全部拒掉：之前一直不 settle，调用方会永远 await 住
+    const failPending = (err) => {
+      for (const [id, p] of pending) { pending.delete(id); clearTimeout(p.timer); try { p.rej(err); } catch {} }
+    };
 
     const onFrame = (f) => {
       if (f.err) return listeners.event?.({ t: 'err', msg: f.err });
@@ -104,9 +108,11 @@ function openCore() {
           return;
         }
         if (msg.id != null && pending.has(msg.id)) {
-          const settle = pending.get(msg.id);
+          const p = pending.get(msg.id);
           pending.delete(msg.id);
-          settle(msg);
+          clearTimeout(p.timer);
+          if (msg.error) p.rej(Object.assign(new Error(msg.error.message || 'core error'), msg.error));
+          else p.res(msg.result);
         } else if (msg.method) {
           listeners.event?.({ t: 'notify', method: msg.method, params: msg.params });
         }
@@ -116,7 +122,8 @@ function openCore() {
     };
     const parse = frameParser(onFrame);
 
-    sock.on('error', reject);
+    sock.on('error', (e) => { failPending(e || new Error('core 连接错误')); reject(e); });
+    sock.on('close', () => failPending(new Error('core 连接已断开')));
     sock.on('connect', () => {
       // 明文握手：一行 JSON-RPC。回完这一行，整条连接切帧模式
       sock.write(JSON.stringify({ jsonrpc: '2.0', id: ++rpcSeq, method: 'hello', params: { framed: true } }) + '\n');
@@ -140,11 +147,20 @@ function openCore() {
       if (rest.length) parse(rest);
     });
 
-    function call(method, params) {
+    function call(method, params, timeoutMs = 30000) {
       return new Promise((res, rej) => {
         const id = ++rpcSeq;
-        pending.set(id, (msg) => (msg.error ? rej(Object.assign(new Error(msg.error.message), msg.error)) : res(msg.result)));
-        sock.write(encodeFrame(0, DATA, Buffer.from(JSON.stringify({ jsonrpc: '2.0', id, method, params: params ?? {} }), 'utf8')));
+        const timer = setTimeout(() => {
+          if (!pending.has(id)) return;
+          pending.delete(id);
+          rej(Object.assign(new Error('core rpc 超时：' + method), { kind: 'timeout' }));
+        }, timeoutMs);
+        pending.set(id, { res, rej, timer });
+        try {
+          sock.write(encodeFrame(0, DATA, Buffer.from(JSON.stringify({ jsonrpc: '2.0', id, method, params: params ?? {} }), 'utf8')));
+        } catch (e) {
+          pending.delete(id); clearTimeout(timer); rej(e);
+        }
       });
     }
     function onStream(fn) {
@@ -195,6 +211,7 @@ function wsParser(onText, onBinary, onClose, onPing) {
   let acc = Buffer.alloc(0);
   let op = 0;
   let parts = [];
+  let partLen = 0;   // 分片消息累计长度：单片有上限，不限制累计照样能撑爆内存
   return (chunk) => {
     acc = Buffer.concat([acc, chunk]);
     for (;;) {
@@ -227,7 +244,10 @@ function wsParser(onText, onBinary, onClose, onPing) {
       }
       acc = Buffer.from(acc.subarray(off + (masked ? 4 : 0) + len));
 
-      if (opcode === 0x8) return onClose?.('client close');
+      if (opcode === 0x8) {
+        if (len > 125 || !fin) return onClose?.('bad close');
+        return onClose?.('client close');
+      }
       // ping 必须回 pong！鸿蒙的 WebSocket 会定期发 ping，收不到 pong 就判"链路断了"——
       // 之前这里直接 continue（不回），结果连接每次都在 45-60 秒被客户端拆掉
       if (opcode === 0x9) {
@@ -239,18 +259,20 @@ function wsParser(onText, onBinary, onClose, onPing) {
       if (opcode >= 0xb) return onClose?.('reserved opcode');   // 0xB-0xF 是保留位
       if (opcode === 0x0) {
         if (parts.length === 0) return onClose?.('orphan continuation');
+        partLen += len;
+        if (partLen > MAX_WS_FRAME) return onClose?.('fragmented message too long');
         parts.push(payload);
         if (fin) {
           const full = Buffer.concat(parts);
-          parts = [];
+          parts = []; partLen = 0;
           if (op === 0x2) onBinary(full);
           else onText(full.toString('utf8'));
         }
       } else {
         if (!fin) {
-          op = opcode; parts = [payload];   // 开始一个分片消息
-        } else if (opcode === 0x2) { onBinary(payload); op = 0; parts = []; }
-        else { onText(payload.toString('utf8')); op = 0; parts = []; }
+          op = opcode; parts = [payload]; partLen = len;   // 开始一个分片消息
+        } else if (opcode === 0x2) { onBinary(payload); op = 0; parts = []; partLen = 0; }
+        else { onText(payload.toString('utf8')); op = 0; parts = []; partLen = 0; }
       }
     }
   };
@@ -272,29 +294,49 @@ try {
 
 // ---- HTTP：静态页 + WS 升级 ----
 const server = http.createServer((req, res) => {
-  const url = new URL(req.url, 'http://x');
+  // 畸形请求行（例如 `GET http://[ HTTP/1.1`）会让 new URL 抛异常 —— 不接住就是进程级崩溃，谁都能打
+  let url;
+  try { url = new URL(req.url, 'http://x'); } catch { res.writeHead(400); return res.end('bad request'); }
   log(`http ${req.method} ${url.pathname} from ${req.socket.remoteAddress}:${req.socket.remotePort}`);
   if (url.pathname === '/health') {
     res.writeHead(200, { 'content-type': 'application/json' });
     return res.end(JSON.stringify({ ok: true, port: PORT }));
   }
   let file = url.pathname === '/' ? '/index.html' : url.pathname;
-  const full = path.normalize(path.join(WEB, file));
-  if (!full.startsWith(WEB + path.sep) || !fs.existsSync(full) || !fs.statSync(full).isFile()) {
+  let full = '';
+  try {
+    full = path.normalize(path.join(WEB, file));
+    if (!full.startsWith(WEB + path.sep) || !fs.statSync(full).isFile()) throw new Error('not a file');
+  } catch {
     res.writeHead(404);
     return res.end('not found');
   }
   const type = full.endsWith('.html') ? 'text/html; charset=utf-8' : full.endsWith('.js') ? 'text/javascript; charset=utf-8' : full.endsWith('.css') ? 'text/css; charset=utf-8' : 'application/octet-stream';
-  res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' });
+  res.writeHead(200, {
+    'content-type': type, 'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer',
+  });
   const rstream = fs.createReadStream(full);
   rstream.on('error', () => { try { res.destroy(); } catch {} });
   rstream.pipe(res);
 });
 
-server.on('upgrade', async (req, socket, head) => {
+server.on('upgrade', (req, socket, head) => {
+  // 兜底：处理过程中任何未捕获异常都只关掉这条连接，不能把整个桥进程带走
+  upgradeWs(req, socket, head).catch((e) => {
+    log('upgrade error: ' + (e && e.message ? e.message : e));
+    try { socket.destroy(); } catch {}
+  });
+});
+
+async function upgradeWs(req, socket, head) {
   // 握手阶段的对端 reset 不能让整个桥崩掉（之前手机重连直接把桥打挂了）
   socket.on('error', () => {});
-  const url = new URL(req.url, 'http://x');
+  let url;
+  try { url = new URL(req.url, 'http://x'); } catch {
+    try { socket.write('HTTP/1.1 400 Bad Request\r\n\r\n'); } catch {}
+    return socket.destroy();
+  }
   // 日志只记路径和"带没带 token"，绝不把 token 写进日志文件
   log(`upgrade ${req.socket.remoteAddress}:${req.socket.remotePort} ${url.pathname} token=${url.searchParams.get('token') ? 'ok' : 'none'}`);
   if (TOKEN.length === 0) {   // token 文件为空时不允许任何连接（否则 ?token= 就能进）
@@ -1129,10 +1171,10 @@ server.on('upgrade', async (req, socket, head) => {
   if (head && head.length) { lastRx = Date.now(); feed(head); }
   socket.on('close', () => core.close());
   socket.on('error', () => core.close());
-});
+}
 
 server.listen(PORT, BIND, () => {
   console.log(`herdr-phone bridge  http://${BIND}:${PORT}`);
   console.log(`core socket         ${CORE_SOCK}`);
-  console.log(`token               ${TOKEN.slice(0, 4)}…（完整见 ./token）`);
+  console.log(`token               ${TOKEN.length > 0 ? '已配置' : '未配置（拒绝所有连接）'}`);
 });

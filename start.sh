@@ -3,9 +3,11 @@
 #   手机无线地址：ws://<tailnet-ip>:8731/ws
 #   USB 地址：    hdc rport tcp:8732 tcp:8730  →  ws://127.0.0.1:8732/ws
 set -e
+umask 077   # token 文件只给属主读
 cd "$(dirname "$0")"
 TAILNET_IP="${TAILNET_IP:-$(/Applications/Tailscale.app/Contents/MacOS/Tailscale ip -4 2>/dev/null | head -1)}"
 [ -f token ] || openssl rand -hex 16 > token
+chmod 600 token
 pkill -f "node bridge/server.mjs" 2>/dev/null || true
 sleep 0.3
 nohup node bridge/server.mjs > /tmp/bridge8730.log 2>&1 &
