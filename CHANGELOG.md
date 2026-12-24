@@ -3,6 +3,13 @@
 本项目的重要变化都记在这里。格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循语义化版本。
 
+## [1.2.14] - 2026-12-24
+
+### 卫生项
+- `start.sh` 的桥日志（原 `/tmp/bridge8730.log`、`/tmp/bridge8731.log`）与 `deploy.sh` 的构建日志
+  （原 `/tmp/herdr-build.log`）改写到仓库内私有目录 `.run/`（权限 700、已 gitignore），
+  不再使用多用户共享 `/tmp` 上可预测的文件名。
+
 ## [1.2.13] - 2026-12-24
 
 ### 修复 / 文档（第二轮审计建议）

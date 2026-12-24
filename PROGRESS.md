@@ -664,3 +664,7 @@ Mac:  node bridge/server.mjs        （读 ./token，绑 127.0.0.1:8730）
 - start.sh：Linux tailscale 检测 + 拿不到 IP 直接报错；PID 文件改到 .run/（700）并校验命令行。
 - 文档：README umask 改子 shell、安全措辞与 SECURITY 对齐（token = 终端能力）、Windows 标未验证、版本节更新；SECURITY 补 Origin 校验。
 - 以后本仓库提交不再带 AI 署名行（主人意见）。
+
+## 2026-12-24（日志路径卫生项，1.2.14）
+
+- start.sh 的 bridge-8730/8731 日志、deploy.sh 的构建日志从 /tmp 挪到 .run/（700，已 gitignore）。

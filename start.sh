@@ -49,9 +49,9 @@ stop_pid "$PID_LOCAL"
 stop_pid "$PID_TAILNET"
 sleep 0.3
 
-nohup node bridge/server.mjs > /tmp/bridge8730.log 2>&1 &
+nohup node bridge/server.mjs > "$RUN_DIR/bridge-8730.log" 2>&1 &
 echo $! > "$PID_LOCAL"
-BRIDGE_BIND="$TAILNET_IP" BRIDGE_PORT=8731 nohup node bridge/server.mjs > /tmp/bridge8731.log 2>&1 &
+BRIDGE_BIND="$TAILNET_IP" BRIDGE_PORT=8731 nohup node bridge/server.mjs > "$RUN_DIR/bridge-8731.log" 2>&1 &
 echo $! > "$PID_TAILNET"
 sleep 0.8
 echo "本机:   ws://127.0.0.1:8730/ws"

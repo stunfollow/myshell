@@ -61,13 +61,18 @@ cp build-profile.json5 build-profile.repo.json5
 trap "cp \"$ROOT/src/build-profile.repo.json5\" \"$ROOT/src/build-profile.json5\"" EXIT
 cp build-profile.local.json5 build-profile.json5
 
+# 构建日志放仓库内私有目录 .run/（700、不入库），不写共享 /tmp 里可预测的文件名
+RUN_DIR="$ROOT/.run"
+mkdir -p "$RUN_DIR"
+chmod 700 "$RUN_DIR"
+BUILD_LOG="$RUN_DIR/build.log"
 # 构建失败必须停下：之前失败后照样装旧包，测了半天跑的是上一版
-if ! hvigorw assembleHap --mode module -p product=default --no-daemon > /tmp/herdr-build.log 2>&1; then
-  grep -E "Error Message|ERROR" /tmp/herdr-build.log | head -8
-  echo "BUILD FAILED（未安装）"
+if ! hvigorw assembleHap --mode module -p product=default --no-daemon > "$BUILD_LOG" 2>&1; then
+  grep -E "Error Message|ERROR" "$BUILD_LOG" | head -8
+  echo "BUILD FAILED（未安装；完整日志：$BUILD_LOG）"
   exit 1
 fi
-grep -E "BUILD SUCCESSFUL" /tmp/herdr-build.log | tail -1
+grep -E "BUILD SUCCESSFUL" "$BUILD_LOG" | tail -1
 cd "$ROOT"
 TOK=$(cat token)
 INST=$(hdc -t "$DEV" install -r "src/entry/build/default/outputs/default/entry-default-signed.hap" 2>&1)
