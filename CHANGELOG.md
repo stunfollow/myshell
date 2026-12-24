@@ -3,6 +3,19 @@
 本项目的重要变化都记在这里。格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循语义化版本。
 
+## [1.2.11] - 2026-12-24
+
+### 文档 / 合规
+- README 新增「与 Herdr 的关系」：明确 MyShell 是独立的第三方客户端（非官方），终端与 Agent 能力
+  全部来自第三方项目 Herdr / herdr-core（Apache-2.0，独立安装、不包含在本仓库），本项目不包含也不
+  分发其代码；说明协议兼容范围与读取的本机数据。
+- README 新增「隐私与数据」：桥在本机读取的 herdr-core socket、Herdr 配置与 Claude Code 会话模型名，
+  以及 token 在手机 Preferences / 浏览器 localStorage / 启动参数中的存放位置。
+- README「安全」一节重写：说明明文 WS + URL token 的部署要求、桥的输入限制与启动参数规则。
+- 新增 `SECURITY.md`：信任边界、部署要求、桥已有的防护、已知取舍、漏洞报告方式。
+- `THIRD_PARTY_NOTICES.md`、`NOTICE` 补充 Herdr / herdr-core 的第三方、非官方、不包含声明。
+- 修正 `bridge/server.mjs` 头部注释措辞（"兼容协议"而非"复刻"）。
+
 ## [1.2.10] - 2026-12-23
 
 ### 安全

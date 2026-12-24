@@ -3,3 +3,9 @@ Copyright 2026 The MyShell Authors
 
 This product includes software and assets developed by third parties.
 See THIRD_PARTY_NOTICES.md for details.
+
+MyShell is an independent, unofficial client for Herdr
+(https://github.com/herdrdev/herdr-app) and herdr-core
+(https://github.com/herdrdev/herdr-core). Herdr and herdr-core are separate
+third-party projects licensed under the Apache License 2.0; they are not part
+of this repository and are not bundled or redistributed here.

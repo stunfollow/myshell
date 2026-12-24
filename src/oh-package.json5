@@ -1,7 +1,7 @@
 {
   "modelVersion": "6.0.0",
   "name": "herdr-phone",
-  "version": "1.2.10",
+  "version": "1.2.11",
   "description": "Herdr 鸿蒙手机版：原生 ArkTS 终端客户端，连 herdr-core 镜像真终端",
   "main": "",
   "author": "Ronnie",

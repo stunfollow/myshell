@@ -646,3 +646,10 @@ Mac:  node bridge/server.mjs        （读 ./token，绑 127.0.0.1:8730）
 - 隔离起临时桥（127.0.0.1:8799）实测：畸形 URL（HTTP/升级）→ 400 且进程存活；错误 token → 401；正常握手 + hello/list；分片炸弹（4MB + 4.5MB）→ 断连；ping → pong；路径穿越 → 404；安全响应头；启动日志不含 token 前缀。
 - 已重启 PM2 `myshell-bridge-tailnet` 并冒烟通过（手机端自动重连）。
 - 手机当前未连接：HAP 编译通过（BUILD SUCCESSFUL），ArkTS 启动参数防劫持改动待装机验证。
+
+## 2026-12-24（合规与安全说明，1.2.11）
+
+- 复查脱敏：工作区与全部历史 0 命中（无设备序列号、个人邮箱、内网 IP、主机名、网关标识、令牌）。
+- 合规补写：README「与 Herdr 的关系」「隐私与数据」「安全」；新增 `SECURITY.md`；
+  `THIRD_PARTY_NOTICES.md` / `NOTICE` 声明 Herdr / herdr-core 为第三方后端（Apache-2.0、独立安装、不在本仓库），
+  MyShell 为非官方客户端，能力来自 herdr-core。

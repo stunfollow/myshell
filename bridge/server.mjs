@@ -2,7 +2,7 @@
 // herdr 手机版桥（最小闭环）
 // 手机浏览器 --WebSocket--> 本桥 --Unix socket / 9字节帧协议--> herdr-core
 //
-// 零依赖：手写 RFC6455 + 复刻 crates/herdr-core/src/wire.rs 的帧格式
+// 零依赖：手写 RFC6455 + 兼容 herdr-core 的 9 字节帧协议（协议定义见 crates/herdr-core/src/wire.rs，未拷贝其源码）
 // 边界：不改 herdr 一行代码；只绑本机，手机走 Tailscale 访问；带 token 鉴权
 //
 // 手机→桥  文本帧 = JSON 控制；二进制帧 = 键盘字节
