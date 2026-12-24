@@ -653,3 +653,8 @@ Mac:  node bridge/server.mjs        （读 ./token，绑 127.0.0.1:8730）
 - 合规补写：README「与 Herdr 的关系」「隐私与数据」「安全」；新增 `SECURITY.md`；
   `THIRD_PARTY_NOTICES.md` / `NOTICE` 声明 Herdr / herdr-core 为第三方后端（Apache-2.0、独立安装、不在本仓库），
   MyShell 为非官方客户端，能力来自 herdr-core。
+
+## 2026-12-24（按第三方审计改进安装体验，1.2.12）
+
+- 文档：README 补环境要求、真机签名步骤、改包名说明、Web 控制台/test/loop.mjs/USB 反向端口验证法、常见问题；herdr-core 必需 / 桌面版可选写清；快速开始补 npm install 与 umask 077。
+- 代码：server.mjs 与 test/loop.mjs 改用 fileURLToPath（空格/中文路径可用）；deploy.sh 环境变量可覆盖 + 前置检查 + 包名从 app.json5 读；start.sh 改 PID 文件；WS 升级加 Origin 同源校验；package-lock 改回官方 registry；THIRD_PARTY_NOTICES 补 xterm.js 5.5.0 / @xterm/headless 6.0.0；web 登录提示旧路径修正。

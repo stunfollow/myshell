@@ -1950,7 +1950,7 @@ struct Index {
           // "多少 agent · 多少台电脑"，整行右对齐：agent 数涨到两位数时是往左长，不会被屏幕右边缘吃掉
           Blank()
           Text(this.globalAgents().length + ' agents · ' + this.hosts.length + ' hosts').fontSize(9).fontColor(this.c('muted'))
-          Text('v1.2.11').fontSize(9).fontColor(this.c('muted'))
+          Text('v1.2.12').fontSize(9).fontColor(this.c('muted'))
         }.width('100%').height(14).padding({ left: 8, right: 0 })
       }.width('100%').height(78).padding({ left: 8, right: 8, top: 2, bottom: 4 }).backgroundColor(this.c('panel'))
       .border({ width: { top: 1 }, color: this.c('border') })
@@ -2399,7 +2399,7 @@ struct Index {
           Row() {
             Text('About').fontSize(10).fontColor(this.c('muted'))
             Blank()
-            Text('perch 1.2.11 · ' + this.status).fontSize(10).fontColor(this.c('muted'))
+            Text('perch 1.2.12 · ' + this.status).fontSize(10).fontColor(this.c('muted'))
           }.width('100%').padding({ top: 6, bottom: 6 })
 
         }.width('100%').padding({ left: 18, right: 18, top: 8, bottom: 24 })
@@ -2487,7 +2487,7 @@ struct Index {
             Circle().width(5).height(5).fill(this.connected ? GREEN : (this.connecting ? this.c('muted') : RED))
               .margin({ left: 5 })
             Blank()
-            Text('v1.2.11').fontSize(9).fontColor(this.c('muted'))
+            Text('v1.2.12').fontSize(9).fontColor(this.c('muted'))
           }.width('100%').height(18).padding({ left: 8, right: 44 }).margin({ top: 4 })
         }
 

@@ -14,10 +14,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import os from 'node:os';
+import { fileURLToPath } from 'node:url';
 import xtermPkg from '@xterm/headless';
 const { Terminal } = xtermPkg;
 
-const HERE = path.dirname(new URL(import.meta.url).pathname); // .../herdr-phone/bridge
+const HERE = path.dirname(fileURLToPath(import.meta.url)); // .../herdr-phone/bridge（用 fileURLToPath：路径含空格/中文也能正确解码）
 const ROOT = path.resolve(HERE, '..'); // .../herdr-phone
 const WEB = path.join(ROOT, 'web');
 
@@ -353,6 +354,19 @@ async function upgradeWs(req, socket, head) {
   if (!tokOk) {
     socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
     return socket.destroy();
+  }
+  // 浏览器跨站页面不能借用本站的 token：带了 Origin 的请求，主机名必须与 Host 一致。
+  // 只比主机名、不比端口——鸿蒙的 WebSocket 会发 Origin: http://<ip>（不带端口，Host 带端口）。
+  const origin = req.headers.origin;
+  if (origin) {
+    let originHost = '';
+    try { originHost = new URL(origin).hostname.toLowerCase(); } catch {}
+    const reqHost = String(req.headers.host || '').replace(/:\d+$/, '').toLowerCase();
+    if (!originHost || originHost !== reqHost) {
+      log(`reject origin=${origin} host=${req.headers.host || ''}`);
+      socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
+      return socket.destroy();
+    }
   }
   if (req.headers['sec-websocket-key'] == null) return socket.destroy();
 

@@ -63,44 +63,106 @@ herdr-core ──► 终端进程（本地或远程机器上的会话）
 
 ```
 bridge/            桥（server.mjs、package.json）
+web/               浏览器控制台（桥自带的静态页面，可选）
 src/               HarmonyOS 工程（hvigor 根）
   AppScope/        应用级配置与图标
   entry/src/main/  页面、终端渲染、资源
 CHANGELOG.md       版本变更记录
-deploy.sh          构建 + 安装 + 启动（需 DEV、HOST 环境变量）
-start.sh           起本机桥
-test/              协议与回环测试脚本
+deploy.sh          构建 + 安装 + 启动（macOS，需 DEV、HOST 环境变量）
+start.sh           起本机桥（本机 + tailnet 两个实例，用 PID 文件管理）
+test/              协议与回环测试脚本（loop.mjs 跑全链路闭环）
 releases/          签名 HAP 本地留档（不入库）
 PROGRESS.md        开发与自测记录
+SECURITY.md        信任边界、部署要求、已知取舍与漏洞报告
 LICENSE / NOTICE   Apache-2.0 许可与版权声明
 THIRD_PARTY_NOTICES.md  第三方组件、字体、图标许可证与商标声明
 licenses/          第三方许可证全文
 ```
 
-## 依赖
+## 环境要求
 
-- HarmonyOS SDK / DevEco Studio（API 26），命令行 hvigor 可构建
-- Node.js 20+（桥）
-- herdr-core（**第三方软件，需另行安装**，不随本仓库分发；见「与 Herdr 的关系」）
-- 桥依赖：`cd bridge && npm install`（只有 `@xterm/headless`）
+- **运行时后端（必需）**：herdr-core（`hc`）正在运行，默认 socket 在
+  `~/.local/state/herdr-core/default/default.sock`（可用 `HC_SOCKET` 改）。
+  herdr-core 是**第三方软件，需另行安装**，不随本仓库分发；见「与 Herdr 的关系」。
+- **Herdr 桌面版（可选）**：桥只在你装了它时才读取 `~/.config/herdr-app/shared.json`（工作区配色）和
+  `view.json`（工作区过滤）；没装也能用，读不到就自动跳过（手机端用默认配色、不过滤）。
+- **桥**：Node.js 20+，macOS / Linux / Windows 均可；依赖只有 `@xterm/headless`（`cd bridge && npm install`）。
+- **构建 & 装手机（`deploy.sh` 仅支持 macOS）**：DevEco Studio + 华为 command-line-tools
+  （`hvigorw`、`hdc`，HarmonyOS SDK API 26；产物可装 HarmonyOS 7 手机/平板）。
+  `deploy.sh` 默认使用 `/Applications/DevEco-Studio.app` 和 `~/command-line-tools`，
+  可用环境变量 `DEVECO_HOME`、`OHOS_BASE`、`JAVA_HOME` 覆盖。
+  Windows / Linux 未验证 `deploy.sh`，可在 DevEco Studio 里手工构建、用 `hdc install` 安装。
 
 ## 快速开始
 
+前置：本机已安装并运行 herdr-core；手机与电脑在同一 Tailscale 网络（或先用 USB 反向端口，见「不装手机先验证」）。
+
 ```bash
-# 1) 生成桥和服务共用的 token（两边一致），放在项目根
+# 1) 生成桥和服务共用的 token（两边一致），放在项目根；只给属主读写
+umask 077
 openssl rand -hex 16 > token
 
-# 2) 起桥（默认 127.0.0.1:8730；手机经 Tailscale 访问时绑 tailnet IP）
+# 2) 安装桥依赖（只有 @xterm/headless）
+cd bridge && npm install && cd ..
+
+# 3) 起桥（默认 127.0.0.1:8730；手机经 Tailscale 访问时绑 tailnet IP）
 #    不要绑 0.0.0.0：桥是明文 HTTP/WS，token 在 URL 里，暴露到局域网等于交出 Shell
 BRIDGE_BIND=<tailnet-ip> BRIDGE_PORT=8731 node bridge/server.mjs
 
-# 3) 构建并装到手机（DEV 用 hdc list targets 查）
+# 4) 构建并装到手机（仅 macOS；先按「真机签名」准备好 src/build-profile.local.json5）
+#    DEV 用 hdc list targets 查；HOST 填桥地址
 export DEV=<设备序列号>
 export HOST=ws://<tailnet-ip>:8731/ws
-./deploy.sh <终端地址>
+./deploy.sh [终端地址]
 ```
 
 手机端首次使用：设置 → Computers → `＋ 新增`，填名称、`ws://<ip>:8731/ws`、token。
+（`终端地址` 参数可选：启动后自动 attach 到某个终端，例如 `t7`。）
+
+### 真机签名（首次安装必做）
+
+仓库里的 `src/build-profile.json5` 故意**不含签名配置**（证书路径与口令不入库）。`deploy.sh` 构建时会
+临时用同目录的 `src/build-profile.local.json5` 覆盖它、构建完还原；没有这个文件 `deploy.sh` 会直接报错。
+
+1. 用 DevEco Studio 打开本仓库的 **`src/` 目录**（hvigor 根，不是仓库根），在弹窗里点「信任项目」。
+2. 菜单「文件 → 项目结构 → Signing Configs」，勾选「自动生成签名」（需要登录华为账号），等 Sync 完成。
+3. DevEco 会把生成的签名配置写进 `src/build-profile.json5`。把这个文件另存为
+   `src/build-profile.local.json5`（完整文件即可；里面 `signingConfigs` 是自动填好的），
+   再执行 `git checkout src/build-profile.json5` 把仓库版本还原。
+4. 此时 `./deploy.sh` 就会用你的本地签名构建并安装。
+
+### 想换成自己的包名 / 作者名
+
+默认 `bundleName` 是 `com.ronnie.herdrphone`，`vendor`/`author` 是 `ronnie`/`Ronnie`。沿用默认包名也能装到你自己手机上
+（不同手机的签名互不影响）。如果要改，需要同步改两处代码：
+
+- `src/AppScope/app.json5` 的 `bundleName`（`deploy.sh` 会自动从这里读取包名）
+- `src/entry/src/main/ets/pages/Index.ets` 里 `wants: [{ bundleName: ... }]`（后台保活任务用）
+
+**注意**：改 `bundleName` 等于换一个 App，手机上旧版本要先卸载、本地保存的电脑/Token 配置会丢。
+
+## 不装手机先验证
+
+- **Web 控制台**：起桥后浏览器打开 `http://127.0.0.1:8730/`（或 `http://<绑定地址>:<端口>/`），输入 token 即可
+  在浏览器里看终端、发按键；页面里的「只读」按钮可切换能否写入。
+- **回环测试**：桥在 `127.0.0.1:8730` 运行、本机 herdr-core 在跑时，执行 `node test/loop.mjs`，
+  会自动新建一个临时终端跑完「桥 → core → PTY → 回显 → 退出」全流程并输出 6 项断言结果。
+- **USB 反向端口（不经 Tailscale）**：`hdc rport tcp:8732 tcp:8730`，手机上把地址填成
+  `ws://127.0.0.1:8732/ws`。
+
+## 常见问题
+
+- **起桥报 `Cannot find package '@xterm/headless'`**：没执行 `cd bridge && npm install`。
+- **起桥报 `ENOENT ... token`**：项目根缺少 `token` 文件，按「快速开始」第 1 步生成。
+- **克隆在带空格/中文的目录里**：桥已用 `fileURLToPath` 解析路径，正常可用；如果自己改过脚本请注意引号。
+- **`deploy.sh` 报缺 `build-profile.local.json5` / `BUILD FAILED`**：先做「真机签名」；
+  若提示找不到 `hvigorw` / `hdc` / `node`，确认装了 DevEco Studio 与 command-line-tools，
+  或设置 `DEVECO_HOME` / `OHOS_BASE` 指向实际路径。
+- **`deploy.sh` 报 `INSTALL FAILED`**：确认手机开了开发者模式与 USB 调试、`hdc list targets` 能看到设备且已授权；
+  如果手机上装过**不同签名**的同一包名 App（比如别人构建的），需要先卸载旧版。
+- **手机连不上桥**：确认 `BRIDGE_BIND` 绑的是手机能访问的地址（如 Tailscale IP）、`HOST` 与之一致、
+  手机和电脑在同一 tailnet、两边 token 一致；可用 `curl http://<ip>:8731/health` 看桥是否在。
+- **手机显示已连接但看不到终端**：确认电脑上 herdr-core 正在运行、socket 在默认位置（或 `HC_SOCKET` 指向正确位置）。
 
 ## 配置与数据
 

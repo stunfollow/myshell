@@ -3,6 +3,20 @@
 本项目的重要变化都记在这里。格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循语义化版本。
 
+## [1.2.12] - 2026-12-24
+
+### 开发者体验 / 可安装性（第三方审计建议）
+- `bridge/server.mjs`、`test/loop.mjs`：改用 `fileURLToPath(import.meta.url)`，仓库放在带空格/中文路径时不再找不到 token/文件。
+- `deploy.sh`：`DEVECO_HOME` / `OHOS_BASE` / `JAVA_HOME` 可用环境变量覆盖；启动前检查 `hvigorw`/`hdc`/`node`、`token`、
+  `src/build-profile.local.json5` 并给出可读报错；`bundleName` 改为从 `app.json5` 读取（改包名少改两处）。
+- `start.sh`：用 PID 文件停脚本自己起的两个桥，不再 `pkill -f` 误杀其他目录同名进程。
+- 桥：WebSocket 升级校验 Origin（带了 Origin 必须与 Host 主机名一致、忽略端口；不带 Origin 的脚本照常放行）。
+- `bridge/package-lock.json`：`resolved` 从 npmmirror 改回官方 `registry.npmjs.org`（integrity 不变）。
+- `THIRD_PARTY_NOTICES.md`：补 xterm.js 版本 5.5.0（与上游文件哈希一致）与 @xterm/headless 6.0.0 版本号。
+- Web 控制台登录提示去掉旧目录名 `herdr-phone/token`。
+- README：新增「环境要求」「真机签名」「换成自己的包名」「不装手机先验证」「常见问题」；
+  明确 herdr-core 必需、Herdr 桌面版可选；快速开始补 `cd bridge && npm install` 与 `umask 077`。
+
 ## [1.2.11] - 2026-12-24
 
 ### 文档 / 合规

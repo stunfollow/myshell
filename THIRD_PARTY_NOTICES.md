@@ -23,8 +23,8 @@ MyShell 本体以 Apache License 2.0 发布（见 [LICENSE](LICENSE)）。仓库
 
 | 组件 | 位置 | 许可证 | 版权 / 来源 |
 |---|---|---|---|
-| xterm.js | `web/vendor/xterm.js`、`web/vendor/xterm.css` | MIT | Copyright (c) 2014 The xterm.js authors；Copyright (c) 2012-2013 Christopher Jeffrey；部分源自 Fabrice Bellard 的 vt100（jslinux，Copyright (c) 2011）。<br>https://github.com/xtermjs/xterm.js — 见 `licenses/xterm.js-MIT.txt` |
-| @xterm/headless | `bridge/package.json` 依赖（npm 安装，未入库） | MIT | Copyright (c) The xterm.js authors（与 xterm.js 相同的 MIT 许可）。<br>https://www.npmjs.com/package/@xterm/headless — 见 `licenses/xterm.js-MIT.txt` |
+| xterm.js 5.5.0 | `web/vendor/xterm.js`、`web/vendor/xterm.css`（取自 `@xterm/xterm@5.5.0` 的 `lib/xterm.js` 与 `css/xterm.css`，与上游文件哈希一致） | MIT | Copyright (c) 2014 The xterm.js authors；Copyright (c) 2012-2013 Christopher Jeffrey；部分源自 Fabrice Bellard 的 vt100（jslinux，Copyright (c) 2011）。<br>https://github.com/xtermjs/xterm.js — 见 `licenses/xterm.js-MIT.txt` |
+| @xterm/headless 6.0.0 | `bridge/package.json` 依赖（npm 安装，未入库） | MIT | Copyright (c) The xterm.js authors（与 xterm.js 相同的 MIT 许可）。<br>https://www.npmjs.com/package/@xterm/headless — 见 `licenses/xterm.js-MIT.txt` |
 | Geist | `src/entry/src/main/resources/rawfile/fonts/Geist.ttf` | SIL Open Font License 1.1 | Copyright 2024 The Geist Project Authors（https://github.com/vercel/geist-font）。<br>许可证随字体放在同目录，见 `licenses/OFL-Geist.txt` |
 | JetBrains Mono | `src/entry/src/main/resources/rawfile/fonts/JetBrainsMono-Variable.ttf` | SIL Open Font License 1.1 | Copyright 2020 The JetBrains Mono Project Authors（https://github.com/JetBrains/JetBrainsMono）。<br>许可证随字体放在同目录，见 `licenses/OFL-JetBrainsMono.txt` |
 | Symbols Nerd Font | `src/entry/src/main/resources/rawfile/fonts/SymbolsNerdFont-Regular.ttf` | MIT | Copyright (c) 2014 Ryan L McIntyre（Nerd Fonts Symbols）。<br>许可证随字体放在同目录，见 `licenses/SymbolsNerdFont-MIT.txt` |

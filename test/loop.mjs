@@ -9,8 +9,9 @@ import net from 'node:net';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.BRIDGE_PORT || 8730);
 const TOKEN = fs.readFileSync(path.join(ROOT, 'token'), 'utf8').trim();
 const MARK = 'HERDR_LOOP_OK_' + crypto.randomBytes(3).toString('hex');
