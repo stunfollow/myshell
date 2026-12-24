@@ -3,6 +3,14 @@
 本项目的重要变化都记在这里。格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循语义化版本。
 
+## [1.2.15] - 2026-12-24
+
+### 改名
+- 应用显示名、仓库名、文档、Web 控制台标题由 **MyShell** 改为 **Quillterm**（规避与 MyShell AI 等既有品牌重名的商标风险）。
+- `bundleName` 保留 `com.ronnie.herdrphone`，不影响手机上覆盖安装与本地保存的配置；herdr 标签里的 `myshell=1`
+  是为兼容已有会话保留的内部标识。
+- `bridge/package.json` 包名改为 `quillterm-bridge`；Web 控制台 localStorage 前缀改为 `quillterm.`。
+
 ## [1.2.14] - 2026-12-24
 
 ### 卫生项

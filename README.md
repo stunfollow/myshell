@@ -1,9 +1,9 @@
-# MyShell
+# Quillterm
 
 Herdr 的第三方 HarmonyOS 手机客户端（**非官方**）。手机上查看、操作电脑上的终端与 Agent：
 实时画面、多台电脑切换、工作区管理、主题、快捷键。
 
-> MyShell 是独立开发的第三方客户端，不是 Herdr 官方产品。终端的创建与运行、进程管理、
+> Quillterm 是独立开发的第三方客户端，不是 Herdr 官方产品。终端的创建与运行、进程管理、
 > Agent 工作区等能力全部由第三方项目 Herdr / herdr-core 提供，不是本项目的实现；
 > 本仓库不包含、也不分发 Herdr 的任何源码或二进制。详见「与 Herdr 的关系」。
 
@@ -22,12 +22,12 @@ herdr-core ──► 终端进程（本地或远程机器上的会话）
 
 ## 与 Herdr 的关系（重要）
 
-- **MyShell 是独立的第三方客户端，不是 Herdr 官方产品。** 本项目与 Herdr 项目
+- **Quillterm 是独立的第三方客户端，不是 Herdr 官方产品。** 本项目与 Herdr 项目
   （[herdrdev/herdr-app](https://github.com/herdrdev/herdr-app)、
   [herdrdev/herdr-core](https://github.com/herdrdev/herdr-core)）的开发者/维护者没有隶属、合作或背书关系。
 - **能力来源**：终端进程的创建与保活、终端回放、Agent 会话、远程机器（SSH）、工作区与
   机器管理、状态上报等**全部能力都由 Herdr / herdr-core 提供**，属于第三方软件的功能，
-  不是本项目的实现。MyShell 只负责手机端界面与键盘输入转发；`bridge/server.mjs` 是一个适配层，
+  不是本项目的实现。Quillterm 只负责手机端界面与键盘输入转发；`bridge/server.mjs` 是一个适配层，
   通过 herdr-core 的本地 Unix socket RPC 读取画面、转发输入。
 - **不在本仓库内**：本仓库不包含、也不重新分发 Herdr 桌面版或 herdr-core 的任何源码、二进制
   或安装包。使用前需要按 Herdr 官方渠道自行安装（两者均以 Apache License 2.0 发布）：

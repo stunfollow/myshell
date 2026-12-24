@@ -18,8 +18,8 @@ import { fileURLToPath } from 'node:url';
 import xtermPkg from '@xterm/headless';
 const { Terminal } = xtermPkg;
 
-const HERE = path.dirname(fileURLToPath(import.meta.url)); // .../herdr-phone/bridge（用 fileURLToPath：路径含空格/中文也能正确解码）
-const ROOT = path.resolve(HERE, '..'); // .../herdr-phone
+const HERE = path.dirname(fileURLToPath(import.meta.url)); // .../quillterm/bridge（用 fileURLToPath：路径含空格/中文也能正确解码）
+const ROOT = path.resolve(HERE, '..'); // .../quillterm
 const WEB = path.join(ROOT, 'web');
 
 // ---- 配置 ----
@@ -963,7 +963,7 @@ async function upgradeWs(req, socket, head) {
           tabName: parts[1] || '',
           where,
           spaceColor: SPACE_COLORS[labels['herdr.space']] || '',
-          // 谁建的：手机建的工作区带 myshell=1；电脑版建的没有 → 手机上不许关，避免"一关两边都没"
+          // 谁建的：手机建的工作区带 myshell=1（历史标签名，沿用以免旧会话失效）；电脑版建的没有 → 手机上不许关，避免"一关两边都没"
           owned: labels['myshell'] === '1',
           // 只有 claude-code 需要从会话记录里取模型；codex 的状态行自带（手机端解析）
           model: (t && t.status && t.status.app === 'claude-code') ? claudeModel(t.cwd) : '',
@@ -1188,7 +1188,7 @@ async function upgradeWs(req, socket, head) {
 }
 
 server.listen(PORT, BIND, () => {
-  console.log(`herdr-phone bridge  http://${BIND}:${PORT}`);
+  console.log(`quillterm bridge    http://${BIND}:${PORT}`);
   console.log(`core socket         ${CORE_SOCK}`);
   console.log(`token               ${TOKEN.length > 0 ? '已配置' : '未配置（拒绝所有连接）'}`);
 });

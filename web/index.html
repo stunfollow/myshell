@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Herdr 手机终端</title>
+<title>Quillterm</title>
 <link rel="stylesheet" href="/vendor/xterm.css">
 <style>
   /* 扁平、留白、系统字体。终端区除外——那里是程序自己排的版。 */
@@ -67,7 +67,7 @@
 <header>
   <span class="dot" id="dot"></span>
   <div>
-    <div class="ttl">Herdr 手机终端</div>
+    <div class="ttl">Quillterm</div>
     <div class="sub" id="meta">未连接</div>
   </div>
   <span class="sp"></span>
@@ -107,7 +107,7 @@
 // 手机用固定网格（和电脑同一个 cols×rows）渲染，再缩放适配屏幕宽度——
 // 这样手机不会把电脑的画面挤窄（viewers.rs:286 的“最后动手的人定尺寸”）。
 const COLS = 78, ROWS = 40;
-const LS = 'herdr-phone.';
+const LS = 'quillterm.';
 
 const $ = (id) => document.getElementById(id);
 const dot = $('dot'), meta = $('meta'), gate = $('gate'), terms = $('terms'), keys = $('keys'), bar = $('bar');

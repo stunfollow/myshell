@@ -668,3 +668,7 @@ Mac:  node bridge/server.mjs        （读 ./token，绑 127.0.0.1:8730）
 ## 2026-12-24（日志路径卫生项，1.2.14）
 
 - start.sh 的 bridge-8730/8731 日志、deploy.sh 的构建日志从 /tmp 挪到 .run/（700，已 gitignore）。
+
+## 2026-12-24（改名 Quillterm，1.2.15）
+
+- 名称由 MyShell 改为 Quillterm（应用标签、侧栏标题、README/NOTICE/THIRD_PARTY/SECURITY、web 标题、bridge 包名、仓库名）；bundleName 与内部 label `myshell=1` 保持兼容。

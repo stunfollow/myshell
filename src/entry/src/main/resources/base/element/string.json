@@ -2,15 +2,15 @@
   "string": [
     {
       "name": "module_desc",
-      "value": "MyShell 手机终端"
+      "value": "Quillterm 手机终端"
     },
     {
       "name": "EntryAbility_desc",
-      "value": "MyShell 手机终端"
+      "value": "Quillterm 手机终端"
     },
     {
       "name": "EntryAbility_label",
-      "value": "MyShell"
+      "value": "Quillterm"
     }
   ]
 }
