@@ -3,6 +3,18 @@
 本项目的重要变化都记在这里。格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循语义化版本。
 
+## [1.2.13] - 2026-12-24
+
+### 修复 / 文档（第二轮审计建议）
+- `start.sh`：Tailscale IP 检测兼容 Linux（PATH 里的 `tailscale`）与 macOS App 路径；拿不到 IP 直接报错退出，
+  不再静默把第二个桥绑回 `127.0.0.1` 并打印 `ws://:8731/ws`；也可用 `TAILNET_IP=<ip>` 手动指定。
+- `start.sh`：PID 文件移到仓库内私有目录 `.run/`（已 gitignore、权限 700），停进程前校验命令行确实含
+  `bridge/server.mjs`，避免 `/tmp` 预置文件或 PID 复用误杀其他进程。
+- README：快速开始里的 `umask 077` 放进子 shell，不影响当前终端；安全一节修正「桥不执行命令」的表述
+  （`run` 的 argv 会经 herdr-core 启动进程，拿到 token 等于拿到终端能力）；写明 Windows 未验证；
+  版本一节更新到 1.2.12 之后的版本。
+- `SECURITY.md`：补 WebSocket Origin 校验说明；同步修正「不执行任意命令」的措辞。
+
 ## [1.2.12] - 2026-12-24
 
 ### 开发者体验 / 可安装性（第三方审计建议）

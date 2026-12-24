@@ -15,6 +15,7 @@ releases/
 bridge/node_modules/
 
 # 凭据与运行日志
+.run/
 token
 logs/
 *.log

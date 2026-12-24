@@ -658,3 +658,9 @@ Mac:  node bridge/server.mjs        （读 ./token，绑 127.0.0.1:8730）
 
 - 文档：README 补环境要求、真机签名步骤、改包名说明、Web 控制台/test/loop.mjs/USB 反向端口验证法、常见问题；herdr-core 必需 / 桌面版可选写清；快速开始补 npm install 与 umask 077。
 - 代码：server.mjs 与 test/loop.mjs 改用 fileURLToPath（空格/中文路径可用）；deploy.sh 环境变量可覆盖 + 前置检查 + 包名从 app.json5 读；start.sh 改 PID 文件；WS 升级加 Origin 同源校验；package-lock 改回官方 registry；THIRD_PARTY_NOTICES 补 xterm.js 5.5.0 / @xterm/headless 6.0.0；web 登录提示旧路径修正。
+
+## 2026-12-24（第二轮审计建议，1.2.13）
+
+- start.sh：Linux tailscale 检测 + 拿不到 IP 直接报错；PID 文件改到 .run/（700）并校验命令行。
+- 文档：README umask 改子 shell、安全措辞与 SECURITY 对齐（token = 终端能力）、Windows 标未验证、版本节更新；SECURITY 补 Origin 校验。
+- 以后本仓库提交不再带 AI 署名行（主人意见）。

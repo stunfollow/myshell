@@ -27,10 +27,14 @@ MyShell 是一个**远程终端控制客户端**：能连上桥并知道 token �
 - 默认只监听 `127.0.0.1`；握手日志只记录是否带了 token，不记录 token 内容；启动日志不打印 token。
 - WebSocket：手写解析器校验控制帧长度、保留 opcode、分片连续性，单帧与分片累计上限 8 MB；
   定时回 ping/发 pong，45 秒无流量断开。
+- WebSocket 升级校验 Origin：请求带了 Origin 时，主机名必须与 Host 一致（忽略端口，兼容鸿蒙
+  WebSocket 发送的 `Origin: http://<ip>`），否则返回 403；不带 Origin 的脚本/原生客户端放行。
 - HTTP：畸形请求行返回 400，不抛出未捕获异常；静态文件限制在 `web/` 目录内（含路径前缀校验），
   响应带 `X-Content-Type-Options: nosniff`、`X-Frame-Options: DENY`、`Referrer-Policy: no-referrer`。
 - Web 控制台不使用 `innerHTML` 拼接服务端返回的字段；不支持 `#<token>` 深链。
-- 桥不执行任意命令：键盘字节与受限的 JSON 控制消息转给 herdr-core，能力范围由 herdr-core 决定。
+- 桥本身不直接执行命令，但会把键盘字节、`terminal.run`（`argv`/`cwd`/`machine`，用于新建终端）和标签/机器等
+  JSON 控制消息转给 herdr-core，由其启动进程或操作终端——**能做什么由 herdr-core 的能力边界决定**；
+  因此 token 等同于这些终端的完整凭据。
 - 与 herdr-core 的 RPC 调用有 30 秒超时，core 断开时挂起的调用全部失败返回。
 
 ## 已知取舍（不是漏洞，但请知悉）

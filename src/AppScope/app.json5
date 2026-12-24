@@ -2,8 +2,8 @@
   "app": {
     "bundleName": "com.ronnie.herdrphone",
     "vendor": "ronnie",
-    "versionCode": 1002012,
-    "versionName": "1.2.12",
+    "versionCode": 1002013,
+    "versionName": "1.2.13",
     "icon": "$media:app_icon",
     "label": "$string:app_name"
   }

@@ -86,7 +86,7 @@ licenses/          第三方许可证全文
   herdr-core 是**第三方软件，需另行安装**，不随本仓库分发；见「与 Herdr 的关系」。
 - **Herdr 桌面版（可选）**：桥只在你装了它时才读取 `~/.config/herdr-app/shared.json`（工作区配色）和
   `view.json`（工作区过滤）；没装也能用，读不到就自动跳过（手机端用默认配色、不过滤）。
-- **桥**：Node.js 20+，macOS / Linux / Windows 均可；依赖只有 `@xterm/headless`（`cd bridge && npm install`）。
+- **桥**：Node.js 20+；**macOS / Linux 已验证，Windows 未验证**（默认 socket 路径与 `start.sh` 未适配 Windows，必要时用 `HC_SOCKET` 指定 socket 并手动起桥）。依赖只有 `@xterm/headless`（`cd bridge && npm install`）。
 - **构建 & 装手机（`deploy.sh` 仅支持 macOS）**：DevEco Studio + 华为 command-line-tools
   （`hvigorw`、`hdc`，HarmonyOS SDK API 26；产物可装 HarmonyOS 7 手机/平板）。
   `deploy.sh` 默认使用 `/Applications/DevEco-Studio.app` 和 `~/command-line-tools`，
@@ -99,8 +99,8 @@ licenses/          第三方许可证全文
 
 ```bash
 # 1) 生成桥和服务共用的 token（两边一致），放在项目根；只给属主读写
-umask 077
-openssl rand -hex 16 > token
+#    （子 shell 里设 umask，不影响当前终端）
+(umask 077; openssl rand -hex 16 > token)
 
 # 2) 安装桥依赖（只有 @xterm/headless）
 cd bridge && npm install && cd ..
@@ -190,8 +190,9 @@ export HOST=ws://<tailnet-ip>:8731/ws
 - **传输是明文 WebSocket，token 放在 URL 查询参数里**（兼容简单客户端）。因此只应绑定
   `127.0.0.1` 或私有网络地址（如 Tailscale / WireGuard 网段），**不要绑 `0.0.0.0`、不要暴露到公网**；
   别人拿到 token 就等于拿到电脑的终端控制权
-- 桥不提供文件写入能力；机器/工作区操作走 core 自身的 RPC；桥不执行来自 WebSocket 的命令，
-  只转发键盘字节和 JSON 控制消息，并限制单帧与分片累计大小、对畸形请求返回 400
+- 桥本身不直接执行命令，但会把 WebSocket 发来的键盘字节、JSON 控制消息（包括 `run` 的 `argv`/`cwd`/`machine`，
+  用于新建终端）转交给 herdr-core，由 herdr-core 启动进程或操作终端——**拿到 token 就等于拿到这些终端的能力**；
+  桥对单帧与分片累计大小设限，对畸形请求返回 400，不提供文件读写接口
 - 仓库不含 token、内网地址、签名材料；设备与主机标识、个人邮箱均已脱敏
 - 签名材料（证书路径、签名口令）不入库：本地放在 `src/build-profile.local.json5`（已 gitignore），
   构建时 `deploy.sh` 会临时换入、构建完还原；`releases/` 的签名 HAP 同样不入库
@@ -208,17 +209,12 @@ export HOST=ws://<tailnet-ip>:8731/ws
 
 ## 版本
 
-- `v1.2.0`：Codex 状态/正文修复汇总、默认窄边模式（2026-12-05）
-- `v1.0.8`：修 Codex 状态后缀跨行时错位留残段（2026-12-05）
-- `v1.0.7`：Codex 工作状态常驻卡片底部（对齐 CC 的状态行）（2026-12-05）
-- `v1.0.6`：修 Codex 状态行「时有时没有」（消息后缀被当页脚丢掉）（2026-12-05）
-- `v1.0.5`：聊天区底部预留两行空白，Codex 工作时正文不再上下跳（2026-12-05）
-- `v1.0.4`：回滚 Codex 工作行常驻（会把正常消息当状态行吃掉）（2026-12-05）
-- `v1.0.3`：Codex 工作行常驻（已回滚）
-- `v1.0.2`：输入框下方显示模型·话题名、聊天区底部裁干净、窄轨 Agent 列表与宽边一致（2026-12-05）
-- `v1.0.1`：代码审查后的集中修复（粗体、连接状态机、横线裁剪、历史重复等）+ 桥的协议与安全加固（2026-11-19）
-- `v1.0.0`：稳定连接（修 60 秒断线）、新建 shell 空白修复、快捷输入、主题、多电脑（2026-11-19）
-- `v0.1.0`：多电脑、工作区管理、主题、发送修复（2026-11-18）
+- `v1.2.13`：脚本与文档细化（start.sh 跨平台/安全、README 安全表述与版本、SECURITY 同步）
+- `v1.2.12`：安装体验（真机签名步骤、环境要求、常见问题、Origin 校验、空格路径修复等）
+- `v1.2.11`：合规（与 Herdr 的关系、隐私与数据、SECURITY.md）
+- `v1.2.10`：安全加固（桥畸形 URL、分片上限、RPC 超时、Web 去 innerHTML/深链、启动参数防劫持）
+- `v1.2.9`：修 Claude Code 往上翻没有历史；开源初始版本
+- `v1.2.0`：Codex 状态/正文修复汇总、默认窄边模式
 
 完整记录见 [CHANGELOG.md](CHANGELOG.md)。
 
