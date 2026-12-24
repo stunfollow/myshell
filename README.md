@@ -209,6 +209,10 @@ export HOST=ws://<tailnet-ip>:8731/ws
 
 ## 版本
 
+- `v1.3.1`：文字收尾（PROGRESS 标题/路径清理、About 显示完整 TermPerch、包名 termperch）
+- `v1.3.0`：正式定名 **TermPerch**（应用显示名、文档、Web 控制台、bridge 包名与仓库名）
+- `v1.2.15`：临时改名 Quillterm（仅该版本，已由 1.3.0 取代）
+- `v1.2.14`：脚本日志路径移到仓库内 `.run/` 私有目录
 - `v1.2.13`：脚本与文档细化（start.sh 跨平台/安全、README 安全表述与版本、SECURITY 同步）
 - `v1.2.12`：安装体验（真机签名步骤、环境要求、常见问题、Origin 校验、空格路径修复等）
 - `v1.2.11`：合规（与 Herdr 的关系、隐私与数据、SECURITY.md）
