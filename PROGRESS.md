@@ -1,4 +1,4 @@
-# herdr-phone 进度
+# TermPerch 进度
 
 ## 架构
 手机原生 ArkTS App --WebSocket--> Mac 上的桥(bridge/server.mjs, 零依赖) --Unix socket/帧协议--> herdr-core
@@ -355,7 +355,7 @@
 - 签名包留档：`releases/myshell-0.1.0-20261118.hap`
 - 回滚方法：
   ```
-  cd ~/Desktop/app_dev/AgentDev/herdr-phone
+  cd <项目目录>
   git checkout v0.1.0          # 代码回到锁定状态
   ./deploy.sh t11              # 重新构建并装回手机
   ```
@@ -677,3 +677,7 @@ Mac:  node bridge/server.mjs        （读 ./token，绑 127.0.0.1:8730）
 
 - 名称从 Quillterm 改为 TermPerch（应用标签/侧栏、README/NOTICE/THIRD_PARTY/SECURITY、web 标题与 LS 前缀、bridge 包名、仓库名）；版本号跳到 1.3.0。
 - 仓库不重建，直接 gh repo rename，旧地址 301 跳转。
+
+## 2026-12-24（文字收尾，1.3.1）
+
+- PROGRESS 标题与路径清理；About 行 perch → TermPerch；oh-package name → termperch。

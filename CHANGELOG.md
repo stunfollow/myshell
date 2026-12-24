@@ -3,6 +3,13 @@
 本项目的重要变化都记在这里。格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循语义化版本。
 
+## [1.3.1] - 2026-12-24
+
+### 文字收尾
+- `PROGRESS.md` 标题改为 TermPerch；回滚步骤里的本机目录路径改为 `cd <项目目录>`。
+- 设置面板 About 行显示完整名字 `TermPerch 1.3.1 · <状态>`（原先是缩写 `perch 1.3.0`）。
+- `src/oh-package.json5` 包名 `herdr-phone` 改为 `termperch`。
+
 ## [1.3.0] - 2026-12-24
 
 ### 改名（正式名）
