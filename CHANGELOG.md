@@ -3,6 +3,14 @@
 本项目的重要变化都记在这里。格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循语义化版本。
 
+## [1.3.0] - 2026-12-24
+
+### 改名（正式名）
+- 应用名最终定为 **TermPerch**（terminal + perch 栖木）：显示名、文档、Web 控制台标题、bridge 包名
+  （`termperch-bridge`）、仓库名（`stunfollow/termperch`）统一改过去；`bundleName` 与 `myshell=1`
+  内部标签保持不变以兼容已有安装与会话。
+- 1.2.15 的临时名 Quillterm 仅存在于该版本。
+
 ## [1.2.15] - 2026-12-24
 
 ### 改名

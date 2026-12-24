@@ -2,15 +2,15 @@
   "string": [
     {
       "name": "module_desc",
-      "value": "Quillterm 手机终端"
+      "value": "TermPerch 手机终端"
     },
     {
       "name": "EntryAbility_desc",
-      "value": "Quillterm 手机终端"
+      "value": "TermPerch 手机终端"
     },
     {
       "name": "EntryAbility_label",
-      "value": "Quillterm"
+      "value": "TermPerch"
     }
   ]
 }

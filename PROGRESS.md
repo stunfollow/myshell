@@ -672,3 +672,8 @@ Mac:  node bridge/server.mjs        （读 ./token，绑 127.0.0.1:8730）
 ## 2026-12-24（改名 Quillterm，1.2.15）
 
 - 名称由 MyShell 改为 Quillterm（应用标签、侧栏标题、README/NOTICE/THIRD_PARTY/SECURITY、web 标题、bridge 包名、仓库名）；bundleName 与内部 label `myshell=1` 保持兼容。
+
+## 2026-12-24（正式定名 TermPerch，1.3.0）
+
+- 名称从 Quillterm 改为 TermPerch（应用标签/侧栏、README/NOTICE/THIRD_PARTY/SECURITY、web 标题与 LS 前缀、bridge 包名、仓库名）；版本号跳到 1.3.0。
+- 仓库不重建，直接 gh repo rename，旧地址 301 跳转。

@@ -18,8 +18,8 @@ import { fileURLToPath } from 'node:url';
 import xtermPkg from '@xterm/headless';
 const { Terminal } = xtermPkg;
 
-const HERE = path.dirname(fileURLToPath(import.meta.url)); // .../quillterm/bridge（用 fileURLToPath：路径含空格/中文也能正确解码）
-const ROOT = path.resolve(HERE, '..'); // .../quillterm
+const HERE = path.dirname(fileURLToPath(import.meta.url)); // .../termperch/bridge（用 fileURLToPath：路径含空格/中文也能正确解码）
+const ROOT = path.resolve(HERE, '..'); // .../termperch
 const WEB = path.join(ROOT, 'web');
 
 // ---- 配置 ----
@@ -1188,7 +1188,7 @@ async function upgradeWs(req, socket, head) {
 }
 
 server.listen(PORT, BIND, () => {
-  console.log(`quillterm bridge    http://${BIND}:${PORT}`);
+  console.log(`termperch bridge    http://${BIND}:${PORT}`);
   console.log(`core socket         ${CORE_SOCK}`);
   console.log(`token               ${TOKEN.length > 0 ? '已配置' : '未配置（拒绝所有连接）'}`);
 });
